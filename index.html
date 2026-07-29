@@ -1,1 +1,624 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전교 학생회장 선거</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #1B2A4A;
+    --ink-soft: #35476b;
+    --paper: #F0EDE4;
+    --paper-line: #d9d4c4;
+    --gold: #C9A227;
+    --seal: #B23A2E;
+    --seal-dark: #8f2e23;
+    --white: #fffdf8;
+    --font-display: 'Noto Serif KR', serif;
+    --font-body: 'Noto Sans KR', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+  body{
+    margin:0;
+    font-family: var(--font-body);
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(27,42,74,0.06) 1px, transparent 0);
+    background-size: 22px 22px;
+    color: var(--ink);
+    min-height:100vh;
+  }
+  a, button{ font-family: inherit; }
+  .wrap{ max-width: 720px; margin: 0 auto; padding: 28px 18px 80px; }
 
+  /* Header */
+  .masthead{
+    text-align:center;
+    padding: 18px 0 22px;
+    border-bottom: 3px double var(--ink);
+    margin-bottom: 22px;
+    position:relative;
+  }
+  .masthead .eyebrow{
+    font-family: var(--font-mono);
+    letter-spacing: 3px;
+    font-size: 11px;
+    color: var(--seal);
+    text-transform:uppercase;
+  }
+  .masthead h1{
+    font-family: var(--font-display);
+    font-weight:900;
+    font-size: clamp(28px, 7vw, 42px);
+    margin: 6px 0 4px;
+    letter-spacing: -0.5px;
+  }
+  .masthead .sub{
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  /* Tabs */
+  .tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--paper-line);
+  }
+  .tab-btn{
+    flex:1;
+    background:none;
+    border:none;
+    padding: 12px 6px 14px;
+    font-family: var(--font-display);
+    font-weight:700;
+    font-size: 15px;
+    color: var(--ink-soft);
+    cursor:pointer;
+    border-bottom: 3px solid transparent;
+    transition: color .15s, border-color .15s;
+  }
+  .tab-btn:hover{ color: var(--ink); }
+  .tab-btn.active{ color: var(--seal); border-color: var(--seal); }
+  .tab-btn:focus-visible{ outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .card{
+    background: var(--white);
+    border: 1px solid var(--paper-line);
+    border-radius: 3px;
+    box-shadow: 0 1px 0 rgba(27,42,74,0.05);
+  }
+
+  /* Ballot */
+  .ballot-head{
+    padding: 16px 20px;
+    border-bottom: 1px dashed var(--paper-line);
+    display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .ballot-head label{ font-size:13px; font-weight:700; color: var(--ink-soft); }
+  #studentId{
+    font-family: var(--font-mono);
+    font-size: 15px;
+    padding: 8px 10px;
+    border: 1px solid var(--ink-soft);
+    border-radius: 2px;
+    width: 140px;
+    background: var(--paper);
+  }
+  #studentId:focus-visible{ outline: 2px solid var(--seal); outline-offset:1px; }
+
+  .candidate-row{
+    display:flex;
+    gap:14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--paper-line);
+    cursor:pointer;
+    align-items:flex-start;
+    transition: background .12s;
+  }
+  .candidate-row:last-child{ border-bottom:none; }
+  .candidate-row:hover{ background: rgba(201,162,39,0.08); }
+  .candidate-row.selected{ background: rgba(178,58,46,0.06); }
+  .num-badge{
+    flex:0 0 auto;
+    width:36px; height:36px; border-radius:50%;
+    border: 2px solid var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-mono); font-weight:700; font-size:15px;
+    background: var(--white);
+  }
+  .candidate-row.selected .num-badge{ background: var(--seal); border-color: var(--seal); color: var(--white); }
+  .photo{
+    flex:0 0 auto;
+    width:54px; height:54px; border-radius:4px; object-fit:cover;
+    border: 1px solid var(--paper-line);
+    background: var(--paper);
+  }
+  .photo-placeholder{
+    flex:0 0 auto;
+    width:54px; height:54px; border-radius:4px;
+    background: var(--ink);
+    color: var(--white);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-display); font-weight:700; font-size:20px;
+  }
+  .c-info{ flex:1; min-width:0; }
+  .c-name{ font-family: var(--font-display); font-weight:700; font-size:17px; margin:0 0 2px; }
+  .c-pledge{ font-size:13px; color: var(--ink-soft); line-height:1.5; margin:4px 0 0; }
+  .radio-dot{
+    flex:0 0 auto; margin-top:8px;
+    width:18px; height:18px; border-radius:50%;
+    border: 2px solid var(--ink-soft);
+    position:relative;
+  }
+  .candidate-row.selected .radio-dot{ border-color: var(--seal); }
+  .candidate-row.selected .radio-dot::after{
+    content:''; position:absolute; inset:3px; border-radius:50%; background: var(--seal);
+  }
+
+  .ballot-foot{ padding: 16px 20px; }
+  .submit-btn{
+    width:100%;
+    background: var(--ink);
+    color: var(--white);
+    border:none;
+    padding: 14px;
+    font-family: var(--font-display);
+    font-weight:700;
+    font-size:16px;
+    letter-spacing: 1px;
+    border-radius: 3px;
+    cursor:pointer;
+    transition: background .15s, transform .1s;
+  }
+  .submit-btn:hover:not(:disabled){ background: var(--ink-soft); }
+  .submit-btn:active:not(:disabled){ transform: scale(0.99); }
+  .submit-btn:disabled{ background: #b8b3a3; cursor:not-allowed; }
+  .submit-btn:focus-visible{ outline: 2px solid var(--seal); outline-offset:2px; }
+  .msg{ font-size:13px; margin-top:10px; text-align:center; }
+  .msg.error{ color: var(--seal); }
+  .msg.info{ color: var(--ink-soft); }
+
+  /* Stamp overlay */
+  .stamp-overlay{
+    position:fixed; inset:0; background: rgba(27,42,74,0.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index: 50;
+  }
+  .stamp{
+    width: 190px; height:190px; border-radius:50%;
+    border: 6px solid var(--seal);
+    color: var(--seal);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-family: var(--font-display); font-weight:900;
+    background: rgba(255,253,248,0.97);
+    transform: rotate(-14deg) scale(0.4);
+    opacity:0;
+    animation: stampDown .45s cubic-bezier(.2,1.4,.4,1) forwards;
+  }
+  @keyframes stampDown{
+    0%{ transform: rotate(-14deg) scale(2.2); opacity:0; }
+    60%{ opacity:1; }
+    100%{ transform: rotate(-14deg) scale(1); opacity:1; }
+  }
+  .stamp .big{ font-size: 30px; line-height:1.15; }
+  .stamp .small{ font-family: var(--font-mono); font-size:11px; margin-top:6px; letter-spacing:2px; }
+  .stamp-dismiss{
+    margin-top:18px;
+    background: var(--white);
+    border: 1px solid var(--white);
+    color: var(--ink);
+    padding: 9px 22px;
+    border-radius:3px;
+    font-weight:700;
+    cursor:pointer;
+    display:block;
+  }
+
+  /* Results */
+  .results-total{
+    padding: 16px 20px;
+    border-bottom: 1px dashed var(--paper-line);
+    display:flex; justify-content:space-between; align-items:center;
+    font-family: var(--font-mono); font-size:13px; color: var(--ink-soft);
+  }
+  .refresh-btn{
+    background:none; border:1px solid var(--ink-soft); color:var(--ink-soft);
+    border-radius:3px; padding:6px 12px; font-size:12px; cursor:pointer; font-family: var(--font-mono);
+  }
+  .refresh-btn:hover{ background: var(--paper); }
+  .result-row{ padding: 16px 20px; border-bottom:1px solid var(--paper-line); }
+  .result-row:last-child{ border-bottom:none; }
+  .result-top{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; gap:8px; }
+  .result-name{ font-family: var(--font-display); font-weight:700; font-size:16px; display:flex; align-items:center; gap:8px; }
+  .result-pct{ font-family: var(--font-mono); font-weight:700; font-size:15px; color: var(--ink); }
+  .result-count{ font-family: var(--font-mono); font-size:11px; color: var(--ink-soft); }
+  .bar-track{ height:10px; background: var(--paper); border-radius:5px; overflow:hidden; border:1px solid var(--paper-line); }
+  .bar-fill{ height:100%; background: linear-gradient(90deg, var(--gold), var(--seal)); transition: width .5s ease; }
+  .empty-state{ padding: 40px 20px; text-align:center; color: var(--ink-soft); font-size:14px; }
+
+  /* Admin */
+  .admin-gate{ padding: 30px 20px; text-align:center; }
+  .admin-gate input{
+    font-family: var(--font-mono); font-size:15px; padding:10px 12px;
+    border:1px solid var(--ink-soft); border-radius:2px; width:180px; margin: 12px 0;
+    background: var(--paper);
+  }
+  .admin-section{ padding: 18px 20px; border-bottom: 1px dashed var(--paper-line); }
+  .admin-section h3{ font-family: var(--font-display); font-size:15px; margin:0 0 12px; }
+  .field{ margin-bottom:10px; }
+  .field label{ display:block; font-size:12px; font-weight:700; color: var(--ink-soft); margin-bottom:4px; }
+  .field input, .field textarea{
+    width:100%; padding:9px 10px; border:1px solid var(--paper-line); border-radius:2px;
+    font-family: var(--font-body); font-size:14px; background: var(--paper);
+  }
+  .field textarea{ resize:vertical; min-height:56px; }
+  .row2{ display:flex; gap:10px; }
+  .row2 > *{ flex:1; }
+  .add-btn{
+    background: var(--ink); color:var(--white); border:none; padding:10px 16px;
+    border-radius:3px; font-weight:700; cursor:pointer; font-size:13px;
+  }
+  .add-btn:hover{ background: var(--ink-soft); }
+  .admin-cand{ display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--paper-line); }
+  .admin-cand:last-child{ border-bottom:none; }
+  .admin-cand .name{ flex:1; font-size:14px; }
+  .del-btn{ background:none; border:1px solid var(--seal); color:var(--seal); border-radius:3px; padding:5px 10px; font-size:12px; cursor:pointer; }
+  .del-btn:hover{ background: var(--seal); color:var(--white); }
+  .danger-btn{
+    background: var(--white); border:1px solid var(--seal); color: var(--seal);
+    padding:9px 14px; border-radius:3px; font-weight:700; cursor:pointer; font-size:13px; width:100%;
+  }
+  .danger-btn:hover{ background: var(--seal); color:var(--white); }
+  .hint{ font-size:11px; color:#8a836e; margin-top:6px; }
+
+  button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline: 2px solid var(--ink); outline-offset:2px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <div class="eyebrow">Official Ballot · 제 1회 전교 학생회장 선거</div>
+    <h1>전교 학생회장 선거</h1>
+    <div class="sub" id="candCountSub">후보자 정보를 불러오는 중…</div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="vote" role="tab">투표하기</button>
+    <button class="tab-btn" data-tab="results" role="tab">실시간 개표</button>
+    <button class="tab-btn" data-tab="admin" role="tab">관리자</button>
+  </div>
+
+  <div id="tab-vote"></div>
+  <div id="tab-results" style="display:none;"></div>
+  <div id="tab-admin" style="display:none;"></div>
+</div>
+
+<script>
+const S = window.storage;
+let candidates = [];
+let selectedId = null;
+let adminUnlocked = false;
+const ADMIN_PASS = "election2026"; // 관리자 비밀번호 (필요시 코드에서 직접 수정)
+
+async function safeGet(key, shared){
+  try{
+    const r = await S.get(key, shared);
+    return r ? r.value : null;
+  }catch(e){
+    return null;
+  }
+}
+
+async function loadCandidates(){
+  const raw = await safeGet('candidates', true);
+  candidates = raw ? JSON.parse(raw) : [];
+  document.getElementById('candCountSub').textContent =
+    candidates.length ? `등록 후보 ${candidates.length}명 · 1인 1표` : '등록된 후보가 없습니다';
+}
+
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---------- VOTE TAB ---------- */
+function renderVoteTab(){
+  const el = document.getElementById('tab-vote');
+  if(!candidates.length){
+    el.innerHTML = `<div class="card"><div class="empty-state">아직 등록된 후보가 없습니다.<br>관리자 탭에서 후보를 먼저 등록해주세요.</div></div>`;
+    return;
+  }
+  const rows = candidates.map(c => `
+    <div class="candidate-row ${selectedId===c.id?'selected':''}" data-id="${c.id}" tabindex="0" role="button" aria-pressed="${selectedId===c.id}">
+      <div class="num-badge">${escapeHtml(c.number)}</div>
+      ${c.photo ? `<img class="photo" src="${escapeHtml(c.photo)}" alt="${escapeHtml(c.name)} 사진" onerror="this.outerHTML='<div class=&quot;photo-placeholder&quot;>${escapeHtml(c.name).charAt(0)}</div>'">`
+                : `<div class="photo-placeholder">${escapeHtml(c.name).charAt(0)}</div>`}
+      <div class="c-info">
+        <p class="c-name">기호 ${escapeHtml(c.number)}. ${escapeHtml(c.name)}</p>
+        <p class="c-pledge">${escapeHtml(c.pledge || '')}</p>
+      </div>
+      <div class="radio-dot"></div>
+    </div>
+  `).join('');
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="ballot-head">
+        <label for="studentId">학번</label>
+        <input id="studentId" type="text" inputmode="numeric" placeholder="예: 30215" maxlength="10">
+      </div>
+      ${rows}
+      <div class="ballot-foot">
+        <button class="submit-btn" id="submitVoteBtn">투표하기</button>
+        <div class="msg" id="voteMsg"></div>
+      </div>
+    </div>
+  `;
+
+  el.querySelectorAll('.candidate-row').forEach(row => {
+    row.addEventListener('click', () => {
+      selectedId = row.dataset.id;
+      renderVoteTab();
+      document.getElementById('studentId').focus();
+    });
+    row.addEventListener('keydown', (e) => {
+      if(e.key==='Enter' || e.key===' '){ e.preventDefault(); row.click(); }
+    });
+  });
+  document.getElementById('submitVoteBtn').addEventListener('click', submitVote);
+}
+
+async function submitVote(){
+  const msgEl = document.getElementById('voteMsg');
+  const idInput = document.getElementById('studentId');
+  const sid = idInput.value.trim();
+  msgEl.className = 'msg error';
+
+  if(!sid){ msgEl.textContent = '학번을 입력해주세요.'; return; }
+  if(!selectedId){ msgEl.textContent = '후보를 선택해주세요.'; return; }
+
+  const btn = document.getElementById('submitVoteBtn');
+  btn.disabled = true;
+  msgEl.className = 'msg info';
+  msgEl.textContent = '확인 중…';
+
+  const existing = await safeGet('vote:' + sid, true);
+  if(existing){
+    msgEl.className = 'msg error';
+    msgEl.textContent = '이미 투표한 학번입니다. 1인 1표만 가능합니다.';
+    btn.disabled = false;
+    return;
+  }
+
+  try{
+    const result = await S.set('vote:' + sid, JSON.stringify({studentId: sid, candidateId: selectedId, ts: Date.now()}), true);
+    if(!result){ throw new Error('저장 실패'); }
+  }catch(e){
+    msgEl.className = 'msg error';
+    msgEl.textContent = '투표 저장에 실패했습니다. 다시 시도해주세요.';
+    btn.disabled = false;
+    return;
+  }
+
+  showStamp();
+  selectedId = null;
+  idInput.value = '';
+  btn.disabled = false;
+  renderVoteTab();
+  loadResults();
+}
+
+function showStamp(){
+  const overlay = document.createElement('div');
+  overlay.className = 'stamp-overlay';
+  overlay.innerHTML = `
+    <div>
+      <div class="stamp">
+        <div class="big">투표<br>완료</div>
+        <div class="small">VOTED</div>
+      </div>
+      <button class="stamp-dismiss">확인</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  const close = () => overlay.remove();
+  overlay.querySelector('.stamp-dismiss').addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if(e.target===overlay) close(); });
+}
+
+/* ---------- RESULTS TAB ---------- */
+async function loadResults(){
+  const el = document.getElementById('tab-results');
+  if(!candidates.length){
+    el.innerHTML = `<div class="card"><div class="empty-state">등록된 후보가 없습니다.</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="card"><div class="empty-state">개표 집계 중…</div></div>`;
+
+  let keys = [];
+  try{
+    const listRes = await S.list('vote:', true);
+    keys = listRes ? listRes.keys : [];
+  }catch(e){ keys = []; }
+
+  const counts = {};
+  candidates.forEach(c => counts[c.id] = 0);
+
+  const values = await Promise.all(keys.map(k => safeGet(k, true)));
+  values.forEach(v => {
+    if(!v) return;
+    try{
+      const parsed = JSON.parse(v);
+      if(counts.hasOwnProperty(parsed.candidateId)) counts[parsed.candidateId]++;
+    }catch(e){}
+  });
+
+  const total = Object.values(counts).reduce((a,b)=>a+b, 0);
+  const sorted = [...candidates].sort((a,b) => counts[b.id]-counts[a.id]);
+
+  const rows = sorted.map(c => {
+    const n = counts[c.id] || 0;
+    const pct = total ? Math.round((n/total)*1000)/10 : 0;
+    return `
+      <div class="result-row">
+        <div class="result-top">
+          <div class="result-name">기호 ${escapeHtml(c.number)}. ${escapeHtml(c.name)}</div>
+          <div class="result-pct">${pct}%</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="result-count">${n}표</div>
+      </div>
+    `;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="results-total">
+        <span>총 투표수: <strong>${total}</strong>표</span>
+        <button class="refresh-btn" id="refreshResultsBtn">↻ 새로고침</button>
+      </div>
+      ${rows}
+    </div>
+  `;
+  document.getElementById('refreshResultsBtn').addEventListener('click', loadResults);
+}
+
+/* ---------- ADMIN TAB ---------- */
+function renderAdminTab(){
+  const el = document.getElementById('tab-admin');
+  if(!adminUnlocked){
+    el.innerHTML = `
+      <div class="card">
+        <div class="admin-gate">
+          <p style="font-size:13px;color:var(--ink-soft);">관리자 비밀번호를 입력하세요</p>
+          <input type="password" id="adminPassInput" placeholder="비밀번호">
+          <div><button class="add-btn" id="adminUnlockBtn">확인</button></div>
+          <div class="msg error" id="adminGateMsg" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    `;
+    document.getElementById('adminUnlockBtn').addEventListener('click', () => {
+      const val = document.getElementById('adminPassInput').value;
+      if(val === ADMIN_PASS){
+        adminUnlocked = true;
+        renderAdminTab();
+      }else{
+        document.getElementById('adminGateMsg').textContent = '비밀번호가 올바르지 않습니다.';
+      }
+    });
+    document.getElementById('adminPassInput').addEventListener('keydown', (e)=>{
+      if(e.key==='Enter') document.getElementById('adminUnlockBtn').click();
+    });
+    return;
+  }
+
+  const candList = candidates.map(c => `
+    <div class="admin-cand">
+      <div class="num-badge" style="width:28px;height:28px;font-size:12px;">${escapeHtml(c.number)}</div>
+      <div class="name">${escapeHtml(c.name)}</div>
+      <button class="del-btn" data-id="${c.id}">삭제</button>
+    </div>
+  `).join('') || `<p class="hint">등록된 후보가 없습니다.</p>`;
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="admin-section">
+        <h3>후보 등록</h3>
+        <div class="row2">
+          <div class="field"><label>기호</label><input id="newNum" type="text" placeholder="1"></div>
+          <div class="field"><label>이름</label><input id="newName" type="text" placeholder="홍길동"></div>
+        </div>
+        <div class="field"><label>사진 URL (선택)</label><input id="newPhoto" type="text" placeholder="https://..."></div>
+        <div class="field"><label>공약</label><textarea id="newPledge" placeholder="공약을 입력하세요"></textarea></div>
+        <button class="add-btn" id="addCandBtn">후보 추가</button>
+        <div class="msg error" id="addCandMsg"></div>
+      </div>
+      <div class="admin-section">
+        <h3>등록된 후보 (${candidates.length}명)</h3>
+        ${candList}
+      </div>
+      <div class="admin-section" style="border-bottom:none;">
+        <h3>선거 초기화</h3>
+        <p class="hint" style="margin-bottom:10px;">모든 투표 기록을 삭제합니다. 후보 명단은 유지됩니다. 되돌릴 수 없습니다.</p>
+        <button class="danger-btn" id="resetVotesBtn">투표 기록 전체 삭제</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('addCandBtn').addEventListener('click', addCandidate);
+  el.querySelectorAll('.del-btn').forEach(b => b.addEventListener('click', () => deleteCandidate(b.dataset.id)));
+  document.getElementById('resetVotesBtn').addEventListener('click', resetVotes);
+}
+
+async function addCandidate(){
+  const num = document.getElementById('newNum').value.trim();
+  const name = document.getElementById('newName').value.trim();
+  const photo = document.getElementById('newPhoto').value.trim();
+  const pledge = document.getElementById('newPledge').value.trim();
+  const msgEl = document.getElementById('addCandMsg');
+
+  if(!num || !name){ msgEl.textContent = '기호와 이름은 필수입니다.'; return; }
+
+  const newCand = { id: crypto.randomUUID(), number: num, name, photo, pledge };
+  candidates.push(newCand);
+  await S.set('candidates', JSON.stringify(candidates), true);
+  msgEl.textContent = '';
+  document.getElementById('candCountSub').textContent = `등록 후보 ${candidates.length}명 · 1인 1표`;
+  renderAdminTab();
+  renderVoteTab();
+  loadResults();
+}
+
+async function deleteCandidate(id){
+  if(!confirm('이 후보를 삭제할까요?')) return;
+  candidates = candidates.filter(c => c.id !== id);
+  await S.set('candidates', JSON.stringify(candidates), true);
+  document.getElementById('candCountSub').textContent = candidates.length ? `등록 후보 ${candidates.length}명 · 1인 1표` : '등록된 후보가 없습니다';
+  renderAdminTab();
+  renderVoteTab();
+  loadResults();
+}
+
+async function resetVotes(){
+  if(!confirm('정말 모든 투표 기록을 삭제할까요? 되돌릴 수 없습니다.')) return;
+  try{
+    const listRes = await S.list('vote:', true);
+    const keys = listRes ? listRes.keys : [];
+    await Promise.all(keys.map(k => S.delete(k, true).catch(()=>{})));
+    alert('투표 기록이 초기화되었습니다.');
+    loadResults();
+  }catch(e){
+    alert('초기화 중 오류가 발생했습니다.');
+  }
+}
+
+/* ---------- TABS ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    document.getElementById('tab-vote').style.display = tab==='vote' ? 'block' : 'none';
+    document.getElementById('tab-results').style.display = tab==='results' ? 'block' : 'none';
+    document.getElementById('tab-admin').style.display = tab==='admin' ? 'block' : 'none';
+    if(tab==='results') loadResults();
+    if(tab==='admin') renderAdminTab();
+  });
+});
+
+/* ---------- INIT ---------- */
+(async function init(){
+  await loadCandidates();
+  renderVoteTab();
+})();
+</script>
+</body>
+</html>
